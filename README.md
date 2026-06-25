@@ -1,107 +1,81 @@
-# Survey Sentence Generator
+<p align="center">
+  <img src="docs/logo.png" width="160" alt="Treez logo">
+</p>
 
-A Windows desktop tool for tree surveyors. Tap phrase buttons to build formal arboricultural observations, then hit **GO** to paste the sentence directly into any field.
+<h1 align="center">Treez</h1>
+<p align="center">A Windows desktop tool that builds formal tree-survey sentences from button taps and pastes them straight into your report.</p>
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/built%20with-PySide6-41CD52?logo=qt&logoColor=white">
+  <img src="https://img.shields.io/badge/version-2.0.0-success">
+</p>
 
-## Features
+Treez (the *Survey Sentence Generator*) speeds up arboricultural surveys. Instead of typing the
+same BS 5837 observations over and over, you tap phrase buttons to assemble a sentence, then hit
+**GO** and it pastes itself into whatever field your cursor is in (a survey app, a spreadsheet, a
+form). It also has an optional phone companion so you can type one-handed in the field, and a
+Groq-backed "Clean" button that rewrites a rough note into formal report language.
 
-- **Phrase library** — organised tabs for Numbers, Crown, Condition, Species, Groups, and more
-- **One-tap GO** — minimises the window, copies the sentence, and pastes it wherever your cursor is
-- **AI Clean** — rewrites your draft into polished BS 5837 report language using Groq
-- **Usage sorting** — most-used phrases float to the top automatically
-- **Smart suggestions** — recommends phrases from other categories based on your history
-- **Field Mode** — high-contrast dark theme built for outdoor screens
-- **Edit phrases** — add, rename, or delete phrases and categories in-app
-- **Auto-update** — checks GitHub on startup and installs new versions in one click
+## ✨ Features
 
----
+- **Tap to build a sentence** — phrase buttons grouped into tabs (Numbers, Observations, Crown, Condition, Groups, Species) compose the sentence in the box at the top.
+- **GO pastes it anywhere** — GO minimises the window, copies the sentence, and sends Ctrl+V into the field your cursor is in.
+- **Phone companion** — a built-in web server shows the sentence box on your phone; connect over Wi-Fi by scanning a QR code, or start a free Cloudflare tunnel to use it from anywhere. Typing and GO sync live both ways.
+- **AI Clean (Groq)** — rewrites your draft into polished BS 5837 report language with a Groq LLM; the button greys out automatically when you are offline.
+- **Usage sorting** — the phrases you tap most float to the top of each tab automatically.
+- **Smart suggestions** — a suggestions strip recommends phrases from other tabs based on what you have used before.
+- **Field Mode** — a high-contrast dark theme for outdoor screens.
+- **Edit phrases in-app** — add, rename, recolour or delete phrases, tabs and whole categories, no code required.
+- **Auto-update** — on launch it checks GitHub Releases; when a newer build exists it shows an Update button that downloads and restarts the app.
 
-## Download
+## 🛠 Stack
 
-Go to [**Releases**](https://github.com/011-sam-110/Treez/releases/latest) and download `SurveySentenceGenerator.exe`.  
-No installation required — just run it.
+Python 3.10+ · PySide6 (Qt) for the desktop GUI · pyautogui + pyperclip for the paste · the
+`openai` client pointed at the Groq API for AI Clean · `qrcode` + a built-in `http.server` for
+the phone companion · PyInstaller for the one-file Windows build.
 
----
+## 🚀 Install
 
-## Usage
+**Just run it:** download `SurveySentenceGenerator.exe` from
+[**Releases**](https://github.com/011-sam-110/Treez/releases/latest) and open it. No installation,
+no Python needed.
 
-1. Click phrases to build a sentence in the text box at the top
-2. Press **GO** — the app minimises and pastes the sentence into the active window
-3. Use **Clean** (requires Wi-Fi) to have AI tidy the sentence into formal report language
-4. Use **Undo** to remove the last phrase, or **Clear** to start over
-
-### Editing phrases
-
-Click **Edit Phrases** in the header to enter edit mode:
-- Each phrase gets **Edit** and **Del** buttons
-- Click **+ Add phrase** at the end of any tab to add a new one
-- Click the **⚙** gear icon on any tab to rename it, recolour it, or delete the category
-- Click **＋ Category** to add a new tab
-
-### Settings
-
-Click **Settings** in the header to adjust:
-- **Typing delay** — seconds between GO and paste (increase if paste misses the field)
-- **Clear after GO** — whether the sentence box clears automatically after pasting
-- **Phrase button text size**
-
----
-
-## Building from source
-
-Requires Python 3.10+.
+**Build from source** (Windows, Python 3.10+):
 
 ```bash
 git clone https://github.com/011-sam-110/Treez.git
 cd Treez
+# AI Clean needs a Groq key (free at console.groq.com) compiled into the build:
+echo 'GROQ_API_KEY = "gsk_..."' > api_keys.py
+python build.py            # -> dist/SurveySentenceGenerator.exe
 ```
 
-Create `api_keys.py` with your Groq key (get one free at [console.groq.com](https://console.groq.com)):
+To cut a release: bump `APP_VERSION` in `main.py`, run `python build.py`, then upload the new
+`.exe` to a tagged GitHub release. Existing installs pick it up via the in-app Update button.
 
-```python
-# api_keys.py
-GROQ_API_KEY = "gsk_..."
-```
+## 🧠 How it works
 
-Then build the executable:
-
-```bash
-python build.py
-```
-
-Output: `dist/SurveySentenceGenerator.exe`
-
----
-
-## Publishing a new release
-
-1. Bump `APP_VERSION` in `main.py` (e.g. `"1.0.0"` → `"1.1.0"`)
-2. Run `python build.py`
-3. On GitHub: **Releases → Draft a new release**
-4. Tag it `v1.1.0`, upload `dist/SurveySentenceGenerator.exe`, publish
-
-Users will see an **↑ Update** button in the header next time they open the app.
-
----
-
-## Data storage
-
-All user data is stored in `%APPDATA%\SurveySentenceGenerator\`:
+A single-file PySide6 app (`main.py`, ~2,100 lines). Your phrase library, settings and usage
+counts persist as JSON in `%APPDATA%\SurveySentenceGenerator\`:
 
 | File | Contents |
 |---|---|
-| `phrases.json` | Your phrase library |
-| `settings.json` | App settings |
-| `usage.json` | Phrase usage counts |
-| `survey_tool.log` | Debug log |
+| `phrases.json` | your phrase library |
+| `settings.json` | typing delay, clear-after-GO, button text size, theme |
+| `usage.json` | phrase usage counts (drives sorting + suggestions) |
+| `survey_tool.log` | debug log |
 
----
+The phone companion runs a small threaded `http.server` that serves one mobile web page; the page
+long-polls the desktop so the sentence box stays in sync, and the Cloudflare tunnel is downloaded
+on demand only if you choose "works anywhere".
 
-## Dependencies
+## 🗺 Roadmap
 
-| Package | Purpose |
-|---|---|
-| `pyautogui` | Keyboard paste on GO |
-| `pyperclip` | Clipboard copy |
-| `openai` | Groq API client (AI Clean) |
+Working Windows app (v2.0.0).
+
+- Known limitation: **AI Clean** needs a Groq API key and an internet connection.
+- Known limitation: the **one-click in-app update** only applies to the packaged `.exe`; run from source, the Update button just links you to Releases.
+- Known limitation: **Windows only** — the paste uses Windows key automation and the tunnel uses the Windows `cloudflared` build.
+</content>
